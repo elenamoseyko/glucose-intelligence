@@ -8,8 +8,8 @@
   <meta name="description" content="Change lunch carbohydrates for six virtual adults. Explore a day of SimGlucose readings and see how 30- and 60-minute forecasts compare with a simple baseline.">
   <link rel="icon" href="em.svg" type="image/svg+xml">
   <link rel="canonical" href="https://elenamoseyko.github.io/glucose-intelligence/">
-  <link rel="stylesheet" href="dashboard.css">
-  <script src="dashboard.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css?v=2">
+  <script src="dashboard.js?v=2" defer></script>
 </head>
 <body id="overview">
 <a href="#daily" class="skip">Skip to glucose chart</a>
@@ -39,7 +39,7 @@
   <header>
     <a href="https://elenamoseyko.github.io/#glucose" class="back"><svg><use href="#back"/></svg>Applied AI Lab</a>
     <div class="tools"><span class="badge">Synthetic data</span>
-      <button id="export" class="outline" disabled><svg><use href="#download"/></svg>Export CSV</button>
+      <button id="export" class="outline" disabled><svg><use href="#download"/></svg><span><span class="export-word">Export </span>CSV</span></button>
     </div>
   </header>
   <div class="heading">
@@ -83,8 +83,8 @@
         </div>
         <div class="legend" aria-label="Chart series">
           <span><i></i>Simulated CGM</span>
-          <button aria-pressed="true" id="forecastToggle"><i></i><span id="legendForecast">30 min forecast</span></button>
-          <button aria-pressed="false" id="baseToggle"><i></i>Baseline</button>
+          <button aria-pressed="true" id="forecastToggle" title="Toggle model forecast"><i></i><span id="legendForecast">30 min forecast</span></button>
+          <button aria-pressed="false" id="baseToggle" title="Toggle last-reading baseline"><i></i>Baseline</button>
         </div>
         <div id="chart">
           <svg id="graph" role="slider" aria-label="Inspect glucose by time" aria-valuemin="0" aria-valuemax="287" aria-valuenow="150" tabindex="0" aria-describedby="chartHelp"></svg>
@@ -103,7 +103,7 @@
           <div id="peaks"></div>
           <p id="effect" aria-live="polite"></p>
         </div>
-        <p class="smalltext">Same morning and sensor noise. The simulator adjusts its insulin response to each meal.</p>
+        <p class="smalltext">Same morning and sensor noise. The simulated insulin response changes with the meal.</p>
       </section>
     </div>
     <section id="evaluation">

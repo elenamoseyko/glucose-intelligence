@@ -91,7 +91,7 @@
     $("effect").innerHTML = g === ref
       ? "This is the 60 g reference lunch. Select another amount to compare peaks in mg/dL."
       : diff === 0 ? "Both lunches have the same peak in mg/dL."
-        : `The peak is <b>${Math.abs(diff).toFixed(1)} mg/dL ${diff > 0 ? "higher" : "lower"}</b> than with a 60 g lunch.`;
+        : `The peak is <b>${Math.abs(diff).toFixed(1)} mg/dL ${diff > 0 ? "higher" : "lower"}</b> than with a 60 g lunch.`;
   }
 
   function evaluation() {
@@ -146,7 +146,7 @@
     }
     for (const m of day.meals) {
       if (m.i < start || m.i > end) continue;
-      const name = tight && !zoom ? m.name : m.name + " · " + m.g + " g";
+      const name = w < 580 && !zoom ? m.name : m.name + " · " + m.g + " g";
       svg += `<path d="M${x(m.i)} 23V${bottom}" stroke="${m.i === mid ? "#90afe2" : "#becbdf"}" stroke-width="1.2" stroke-dasharray="3 5"/>
               <text class="mealLabel ${m.i === mid ? "lunchLabel" : ""}" x="${x(m.i)}" y="14" text-anchor="middle">${name}</text>`;
     }
@@ -317,6 +317,9 @@
     txt("loading", "Loading the simulated day…");
     try {
       meta = await read("evaluation");
+      // Only precomputed lunch choices can be opened from the Lab preview.
+      const requested = Number(new URLSearchParams(location.search).get("lunch"));
+      if (meta.lunches.includes(requested)) state.lunch = requested;
       await Promise.all(meta.profiles.map(async id => {
         profiles.set(id, await read("adult-" + id));
       }));
