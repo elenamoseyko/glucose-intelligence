@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fc">
+  <title>Glucose Intelligence | Elena Moseyko</title>
+  <meta name="description" content="Change lunch carbohydrates for six virtual adults. Explore a day of SimGlucose readings and see how 30- and 60-minute forecasts compare with a simple baseline.">
+  <link rel="icon" href="em.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://elenamoseyko.github.io/glucose-intelligence/">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body id="overview">
+<a href="#daily" class="skip">Skip to glucose chart</a>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.3 3.1-7 7.5-7s7.5 2.7 7.5 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="meal" viewBox="0 0 24 24"><path d="M4 3v5c0 4 7 4 7 0V3M7.5 3v18M19 21V3c-3 1-4.5 6-4.5 11H19"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 5 16"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+<aside>
+  <a href="https://elenamoseyko.com/" class="monogram" aria-label="Elena Moseyko"><i>em<span>.</span></i></a>
+  <nav aria-label="Dashboard">
+    <a href="#overview" aria-current="location" aria-label="Overview"><svg><use href="#grid"/></svg><span>Overview</span></a>
+    <a href="#evaluation" aria-label="Evaluation"><svg><use href="#bars"/></svg><span>Evaluation</span></a>
+    <a href="#method" aria-label="Method"><svg><use href="#book"/></svg><span>Method</span></a>
+  </nav>
+  <a class="repo" href="https://github.com/elenamoseyko/glucose-intelligence" aria-label="Source on GitHub"><svg><use href="#code"/></svg><span>GitHub</span></a>
+</aside>
+<main>
+  <header>
+    <a href="https://elenamoseyko.github.io/#glucose" class="back"><svg><use href="#back"/></svg>Applied AI Lab</a>
+    <div class="tools"><span class="badge">Synthetic data</span>
+      <button id="export" class="outline" disabled><svg><use href="#download"/></svg>Export CSV</button>
+    </div>
+  </header>
+  <div class="heading">
+    <div>
+      <h1>Glucose <em>Intelligence</em></h1>
+      <p>Change lunch carbs and see how closely the model forecasts glucose.</p>
+    </div>
+    <div class="controls">
+      <label><span>Virtual profile</span>
+        <span class="choose"><svg><use href="#person"/></svg>
+          <select id="profile" disabled><option value="1">Adult 01</option></select>
+          <svg><use href="#down"/></svg></span>
+      </label>
+      <div><span>Forecast horizon</span>
+        <div id="horizon" class="switch" role="group" aria-label="Forecast horizon">
+          <button data-value="30" aria-pressed="true">30 min</button><button data-value="60" aria-pressed="false">60 min</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <noscript>This dashboard needs JavaScript. The data and evaluation are available on GitHub.</noscript>
+  <div id="loading" role="status">Loading the simulated day…</div>
+  <div id="dashboard" hidden>
+    <section class="stats" aria-label="Selected day">
+      <div class="card stat"><h2>Average glucose</h2><div class="number"><strong id="average"></strong> mg/dL</div>
+        <svg class="spark" id="avgMini" aria-hidden="true"></svg><p>288 sensor readings</p></div>
+      <div class="card stat"><h2>Peak after lunch</h2><div class="number"><strong id="peak"></strong> mg/dL</div>
+        <svg class="spark" id="peakMini" aria-hidden="true"></svg><p id="peakTime"></p></div>
+      <div class="card stat"><h2>Forecast error</h2><div class="number"><strong id="error"></strong> mg/dL</div>
+        <svg class="spark" id="errMini" aria-hidden="true"></svg><p id="dayError"></p></div>
+      <div class="card stat"><h2>Baseline error</h2><div class="number"><strong id="baseError"></strong> mg/dL</div>
+        <svg class="spark" id="baseMini" aria-hidden="true"></svg><p>Last reading · MAE</p></div>
+    </section>
+    <div class="primary">
+      <section id="daily" class="card plot">
+        <div class="line">
+          <h2>Glucose trends</h2>
+          <div class="switch small" id="window" role="group" aria-label="Chart window">
+            <button data-value="day" aria-pressed="true">Full day</button><button data-value="lunch" aria-pressed="false">Lunch</button>
+          </div>
+        </div>
+        <div class="legend" aria-label="Chart series">
+          <span><i></i>Simulated CGM</span>
+          <button aria-pressed="true" id="forecastToggle"><i></i><span id="legendForecast">30 min forecast</span></button>
+          <button aria-pressed="false" id="baseToggle"><i></i>Baseline</button>
+        </div>
+        <div id="chart">
+          <svg id="graph" role="slider" aria-label="Inspect glucose by time" aria-valuemin="0" aria-valuemax="287" aria-valuenow="150" tabindex="0" aria-describedby="chartHelp"></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <p class="smalltext" id="chartHelp">Inspect a point by hovering, tapping or using the arrow keys. Forecasts appear at the time they predict.</p>
+      </section>
+      <section class="card simulator">
+        <div class="line"><h2>Lunch simulator</h2><button id="resetLunch" class="reset" aria-label="Reset lunch to 60 grams" title="Reset lunch to 60 g"><svg><use href="#reset"/></svg></button></div>
+        <div class="meal-time"><svg><use href="#meal"/></svg>12:30 PM <span>·</span> Carbohydrates</div>
+        <div class="dose"><output id="grams" for="carbs">75</output> g</div>
+        <input type="range" id="carbs" min="30" max="90" step="15" value="75" aria-label="Carbohydrates at lunch in grams">
+        <div id="steps" role="group" aria-label="Select grams of carbohydrates"></div>
+        <div class="contrast">
+          <p class="eyebrow">3-hour peak · mg/dL</p>
+          <div id="peaks"></div>
+          <p id="effect" aria-live="polite"></p>
+        </div>
+        <p class="smalltext">Same morning and sensor noise. The simulator adjusts its insulin response to each meal.</p>
+      </section>
+    </div>
+    <section id="evaluation">
+      <div class="subhead"><div><h2>Model evaluation</h2><p id="testLabel"></p></div>
+        <div class="switch small" id="metric" role="group" aria-label="Evaluation metric">
+          <button data-value="mae" aria-pressed="true">MAE</button><button data-value="rmse" aria-pressed="false">RMSE</button>
+        </div>
+      </div>
+      <div class="pair">
+        <section class="card compare"><h3>Do meal logs help?</h3><p class="desc" id="measure"></p><div id="accuracy"></div><p id="finding"></p></section>
+        <section class="card compare"><h3>What drives the forecast?</h3><p class="desc">Increase in mean absolute error when each input group is shuffled, in mg/dL</p><div id="factors"></div><p class="smalltext">A longer bar means the model relies more on that group. It does not establish cause and effect.</p></section>
+      </div>
+    </section>
+    <section id="method" class="card methods">
+      <details id="explain"><summary><span><svg><use href="#book"/></svg>Data and methods</span><svg><use href="#expand"/></svg></summary>
+        <div class="copy">
+          <div><h3>What am I looking at?</h3><p><a href="https://github.com/jxx123/simglucose">SimGlucose</a> generates a continuous glucose monitor (CGM) reading every five minutes for each virtual adult with type 1 diabetes. Each lunch choice loads a precomputed run. Breakfast is 45 g at 8 AM and dinner is 65 g at 6:30 PM.</p></div>
+          <div><h3>How do forecasts work?</h3><p>Two random forests estimate the change 30 or 60 minutes ahead from glucose history, time, profile and meals already logged. A forecast shown at 1 PM for a 60-minute horizon was made at noon, before the lunch log. The baseline simply repeats the reading at the forecast origin.</p></div>
+          <div><h3>How is error measured?</h3><p>The top cards show mean absolute error (MAE) for this whole day. The evaluation uses separate days from the same six profiles. Root mean squared error (RMSE) gives large misses more weight. Lower is better for both. Changing lunch affects the replay only.</p></div>
+          <div><h3>What are the limits?</h3><p>Training used 14 days per profile. The next three days per profile tested the models. The scenarios use separate runs. Results cannot establish performance on real people or unfamiliar profiles. No personal data is collected by this demo.</p></div>
+        </div>
+      </details>
+    </section>
+    <span id="announce" class="sr" role="status"></span>
+  </div>
+  <footer><span>Simulated data for education only. Do not use for treatment decisions.</span><a href="https://github.com/elenamoseyko/glucose-intelligence">View source <svg><use href="#code"/></svg></a></footer>
+</main>
+</body>
+</html>
